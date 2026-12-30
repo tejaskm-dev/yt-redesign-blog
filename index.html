@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redesigning YouTube Without Frameworks — Tejas KM</title>
+    <meta
+      name="description"
+      content="How I redesigned a 12-page YouTube web clone with plain HTML, CSS, and vanilla JavaScript — fixing hierarchy, keyboard accessibility, and 390px mobile ergonomics."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./index.html">Tejas KM · Notes</a>
+        <nav class="header-links" aria-label="Links">
+          <a href="https://tejaskm-dev.github.io/yt-clone/" target="_blank" rel="noreferrer">Live Demo</a>
+          <a href="https://github.com/tejaskm-dev/yt-clone" target="_blank" rel="noreferrer">GitHub Repo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container article-wrap">
+      <article class="post">
+        <header class="post-header">
+          <div class="post-meta">
+            <span class="tag">Web Engineering</span>
+            <span class="dot">·</span>
+            <time datetime="2026-12-30">December 30, 2026</time>
+            <span class="dot">·</span>
+            <span>5 min read</span>
+          </div>
+          <h1>Redesigning a 12-Page YouTube Clone With Zero Frameworks: Lessons in Visual Hierarchy, Accessibility, and Speed</h1>
+          <p class="lead">
+            Most student web clones focus on copying widgets instead of earning user attention. Here is how I
+            audited every screen of a vanilla HTML, CSS, and JavaScript YouTube clone at 1440px and 390px — and
+            rebuilt its UX without changing a single brand color or adding a framework.
+          </p>
+          <div class="author-row">
+            <div class="author-avatar" aria-hidden="true">TK</div>
+            <div>
+              <strong>Tejas KM</strong>
+              <p class="author-sub">Computer Science Student · ASIET, Ernakulam · GTech μLearn</p>
+            </div>
+          </div>
+        </header>
+
+        <figure class="hero-diagram">
+          <svg viewBox="0 0 920 340" role="img" aria-label="Before and after architecture comparison of the YouTube clone redesign">
+            <rect width="920" height="340" rx="14" fill="#111622" />
+            <text x="48" y="48" fill="#94a3b8" font-size="14" font-family="system-ui, sans-serif" font-weight="700" letter-spacing="1.2">BEFORE VS. AFTER UX ARCHITECTURE</text>
+
+            <rect x="48" y="72" width="390" height="224" rx="12" fill="#1a2234" stroke="#334155" />
+            <text x="72" y="106" fill="#f87171" font-size="16" font-family="system-ui, sans-serif" font-weight="700">Before: Competing Chrome</text>
+            <text x="72" y="138" fill="#cbd5e1" font-size="14" font-family="system-ui, sans-serif">• 16 top-level sidebar links competing at once</text>
+            <text x="72" y="168" fill="#cbd5e1" font-size="14" font-family="system-ui, sans-serif">• Watch controls crowded over the video frame</text>
+            <text x="72" y="198" fill="#cbd5e1" font-size="14" font-family="system-ui, sans-serif">• History, Playlists &amp; Watch Later split apart</text>
+            <text x="72" y="228" fill="#cbd5e1" font-size="14" font-family="system-ui, sans-serif">• Missing local .mp4 blamed the browser codec</text>
+            <text x="72" y="258" fill="#cbd5e1" font-size="14" font-family="system-ui, sans-serif">• No mobile bottom bar; horizontal overflow at 390px</text>
+
+            <rect x="482" y="72" width="390" height="224" rx="12" fill="#152338" stroke="#3b82f6" />
+            <text x="506" y="106" fill="#4ade80" font-size="16" font-family="system-ui, sans-serif" font-weight="700">After: Calm, Focused Hierarchy</text>
+            <text x="506" y="138" fill="#e2e8f0" font-size="14" font-family="system-ui, sans-serif">• 4 primary links + collapsible Explore drawer</text>
+            <text x="506" y="168" fill="#e2e8f0" font-size="14" font-family="system-ui, sans-serif">• Docked controls + sticky Up Next/Tabs panel</text>
+            <text x="506" y="198" fill="#e2e8f0" font-size="14" font-family="system-ui, sans-serif">• Unified You hub with tabs &amp; one search box</text>
+            <text x="506" y="228" fill="#e2e8f0" font-size="14" font-family="system-ui, sans-serif">• Accurate HEAD probe for missing media + Undo toasts</text>
+            <text x="506" y="258" fill="#e2e8f0" font-size="14" font-family="system-ui, sans-serif">• Persistent 44px+ mobile bottom nav, 0 overflow</text>
+          </svg>
+          <figcaption>Key structural improvements shipped across all 12 HTML routes in the Vite build.</figcaption>
+        </figure>
+
+        <h2>1. Why Constraints Made the Redesign Better</h2>
+        <p>
+          When I started revamping my YouTube web clone for a 3-minute live demo, I deliberately set strict
+          constraints: keep the existing color palette variables in <code>global.css</code>, keep the plain Vite +
+          HTML/CSS/JS stack, and ban gradients, glass blur, glows, and extra accent colors. Removing decorative
+          shortcuts forced every improvement to come from real layout craft: one unified 4px spacing scale,
+          consistent corner radii, calmer metadata under larger thumbnails, and one unmistakable focal point per screen.
+        </p>
+
+        <h2>2. Fixing Navigation Noise and Subtle Bugs</h2>
+        <p>
+          Auditing all 12 pages in a real browser exposed issues you never spot by glancing at CSS alone. The sidebar
+          had 16 top-level links shouting with equal visual weight. Worse, the active-link matcher compared only the
+          filename (<code>search.html</code>) without inspecting query parameters — so <strong>Playables</strong>
+          (which points to <code>search.html?search_query=games</code>) falsely stayed highlighted on every single
+          search query.
+        </p>
+        <p>
+          I streamlined the primary rail to four essentials — <strong>Home, Shorts, Subscriptions, and You</strong> —
+          tucked secondary pages inside a collapsible <strong>Explore</strong> group that auto-opens only on Explore
+          routes, and tightened route matching so search-backed links require an exact query match:
+        </p>
+
+        <pre><code>function matchesSidebarHref(hrefAttr, urlObj) {
+  const target = new URL(hrefAttr, window.location.href);
+  const currFile = urlObj.pathname.split('/').pop() || 'index.html';
+  const targetFile = target.pathname.split('/').pop() || 'index.html';
+  if (currFile !== targetFile) return false;
+
+  if (targetFile === 'search.html') {
+    const targetQ = (target.searchParams.get('search_query') || '').trim().toLowerCase();
+    const currQ = (urlObj.searchParams.get('search_query') || '').trim().toLowerCase();
+    return Boolean(targetQ) && targetQ === currQ;
+  }
+  return true;
+}</code></pre>
+
+        <h2>3. Rebuilding Home, Watch, Search, and You Around Real Flows</h2>
+        <ul>
+          <li>
+            <strong>Home:</strong> Instead of dumping a flat grid immediately, the page now leads with
+            <em>Continue watching</em> (with one-click dismiss + Undo), followed by a single split-layout
+            <em>Featured</em> spotlight, and finally a calmer 3-column grid with direct <em>Watch later</em> and
+            <em>Add to queue</em> buttons.
+          </li>
+          <li>
+            <strong>Watch:</strong> Giving the 16:9 player room to breathe made the biggest visual difference.
+            Controls now sit neatly below the video frame instead of cluttering the picture, and a single sticky
+            tabbed panel holds <em>Up next</em>, <em>Chapters</em>, <em>Transcript</em>, and <em>Comments</em> so
+            viewers never lose sight of the player while reading or commenting.
+          </li>
+          <li>
+            <strong>Honest error handling:</strong> Previously, when a local <code>.mp4</code> asset was absent from
+            a static deployment, the player blamed the browser's codec support. Adding a lightweight <code>HEAD</code>
+            request that verifies <code>response.ok</code> and <code>content-type.startsWith('video/')</code> lets
+            the UI clearly tell users the local video file is missing while keeping thumbnail preview, chapter
+            scrubbing, and playback controls functional.
+          </li>
+          <li>
+            <strong>Search &amp; You:</strong> Search suggestions now show 64×36 thumbnails while typing, support full
+            keyboard navigation (<code>/</code> to focus, <code>ArrowDown</code>/<code>ArrowUp</code> with
+            <code>aria-activedescendant</code>, <code>Enter</code> to navigate at <code>scrollY = 0</code>), and
+            provide working Length, Upload Date, and Sort filters. Meanwhile, History, Playlists, and Watch Later now
+            live inside one unified <strong>You</strong> hub backed by a single search bar and Undo toasts on every
+            deletion.
+          </li>
+        </ul>
+
+        <h2>4. Treating Mobile (390px) as a First-Class Citizen</h2>
+        <p>
+          At 390px wide, the original clone suffered from horizontal overflow caused by an off-canvas sidebar drawer
+          bleeding into document width, plus undersized buttons. Hiding the closed drawer with
+          <code>visibility: hidden; pointer-events: none;</code>, adding a persistent four-tab mobile bottom bar
+          (Home, Shorts, Subscriptions, You), and enforcing 44px+ touch targets on every interactive control eliminated
+          overflow across every route and made phone navigation feel effortless.
+        </p>
+
+        <h2>5. Shipping and Takeaways</h2>
+        <p>
+          Finally, I automated deployment with GitHub Actions so every push to <code>main</code> runs
+          <code>npm ci &amp;&amp; npm run build</code> across all 12 Vite entry points and publishes straight to
+          GitHub Pages. The biggest takeaway from this project: you don't need heavy libraries or flashy visual
+          effects to make a web app feel polished — clear information hierarchy, forgiving Undo feedback, accurate
+          error states, and ruthless keyboard and mobile QA do almost all the heavy lifting.
+        </p>
+
+        <div class="cta-box">
+          <h3>Try the Live Redesign</h3>
+          <p>Explore the deployed app or inspect the source code on GitHub.</p>
+          <div class="cta-actions">
+            <a class="btn primary" href="https://tejaskm-dev.github.io/yt-clone/" target="_blank" rel="noreferrer">
+              Open Live Demo
+            </a>
+            <a class="btn secondary" href="https://github.com/tejaskm-dev/yt-clone" target="_blank" rel="noreferrer">
+              View Source on GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Written by Tejas KM · ASIET, Ernakulam · Built for GTech μLearn (<code>#ge-my-blog</code>)</p>
+      </div>
+    </footer>
+  </body>
+</html>
